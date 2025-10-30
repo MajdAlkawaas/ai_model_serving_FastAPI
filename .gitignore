@@ -1,0 +1,136 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Common local files
+.env
+.env.*
+instance/
+*.sqlite3
+*.db
+
+# Logs and reports
+*.log
+logs/
+coverage.xml
+.coverage
+htmlcov/
+report/
+
+# Test / CI
+.pytest_cache/
+.tox/
+nosetests.xml
+coverage/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln
+*.swp
+*.code-workspace
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+*.nbconvert.ipynb
+
+# Notebook outputs (optional — track if you want)
+# *.ipynb
+
+# Python build artifacts
+*.egg
+*.egg-info
+*.manifest
+*.spec
+
+# Docker
+docker-compose.override.yml
+
+# Model artifacts (common ML formats)
+# Remove or adjust entries if you keep model files in repo on purpose
+models/
+checkpoints/
+weights/
+saved_models/
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.pb
+*.tflite
+*.tfl
+*.model
+*.params
+*.bin
+
+# Serialized data & caches
+*.pkl
+*.joblib
+*.npz
+*.npy
+*.parquet
+*.feather
+
+# Large / temporary data folders
+data/
+data_raw/
+data_processed/
+datasets/
+outputs/
+results/
+tmp/
+temp/
+
+# ML experiment tracking
+mlruns/
+.wandb/
+wandb/
+tensorboard/
+tb_logs/
+tensorboard_logs/
+mlflow/
+.neptune/
+
+# DVC
+.dvc/
+.dvcignore
+
+# Misc
+*.pem
+*.key
+secrets.*
+
+# Node / front-end (if present)
+node_modules/
+dist/
+
+# End of file
