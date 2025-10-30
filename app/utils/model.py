@@ -1,27 +1,22 @@
 import pickle
 import numpy as np
 import os
-
+from functools import lru_cache
 from app.schemas.request_response import PatientData
 
-# Question: is it correct to have such a global var in this file utils/model.py
-model_cache = {}
+MODEL_PATHS = {"random_forest" : "app/models/diabetes_model_RF.pkl",
+                            "regression"    : "app/models/diabetes_model_reg.pkl"}
 
-
+lru_cache(maxsize=None)
 def load_model(model_name: str):
     print(f"HERE01 {model_name}")
-
-    model_names_paths_dict = {"random_forest" : "diabetes_model_RF.pkl",
-                            "regression"    : "diabetes_model_reg.pkl"}
-    
-    if model_name in model_cache:
+        
+    if model_name not in MODEL_PATHS:
         print(f"HERE02 {model_name}")
-
-        return model_cache[model_name]
+        return None
     else:
         # Load the trained model
-        model_path = os.path.join("app","models", model_names_paths_dict[model_name])
-        with open(model_path, 'rb') as f:
+        with open(MODEL_PATHS[model_name], 'rb') as f:
             model=pickle.load(f)
         print(f"HERE03 {model.__class__.__name__}")
 

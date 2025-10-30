@@ -1,5 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException
 from app.schemas.request_response import PatientData
+from sklearn.base import BaseEstimator # For type hinting
 from app.utils.model import load_model, convert_input, get_interpretation
 import pickle
 import numpy as np
@@ -19,18 +20,19 @@ def health_check():
     return {"status": "healthy", "model": "diabetes_progression_v1"}
 
 @app.post("/predict/{model_name}")
-def predict_progression(patient: PatientData, model_name : str):
+def predict_progression(patient: PatientData, 
+                        model_name : str, 
+                        model: BaseEstimator = Depends(load_model)):
     """
     Predict diabetes progression score
     """
+    # We now have a 'model' object ready to use!
+    if model is None:
+        raise HTTPException(status_code=404, detail=f"Model '{model_name}' not found.")
+
     features = convert_input(patient)
-
-    model = load_model(model_name)
-
-    
-
-    # Make prediction
     prediction = model.predict(features)[0]
+
 
     # Return results
     return { "predicted_progression_score": round(prediction, 2),
