@@ -47,7 +47,7 @@ def health_check():
           status_code=status.HTTP_200_OK)
 def predict_progression(patient: PatientData, 
                         model_name : str, 
-                        model: BaseEstimator = Depends(load_model)):
+                        model: BaseEstimator = Depends(load_model)) -> PredictionResponse:
     """
     Predict diabetes progression score
     Warning: 
