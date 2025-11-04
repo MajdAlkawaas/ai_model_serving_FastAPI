@@ -4,11 +4,8 @@ import os
 from functools import lru_cache
 from app.schemas.request_response import PatientData
 from app.configs.logging import logger
+from app.configs.config import get_settings
 
-MODEL_PATHS = {
-    "random_forest": "app/models/diabetes_model_RF.pkl",
-    "regression": "app/models/diabetes_model_reg.pkl",
-}
 
 
 @lru_cache(maxsize=None)
@@ -20,6 +17,9 @@ def load_model(model_name: str):
       same model file repeatedly. The cache key is the `model_name` string.
     - If the model is not found in MODEL_PATHS, returns None and logs a warning.
     """
+    settings = get_settings()
+    MODEL_PATHS = settings.MODEL_PATHS
+
     logger.info(f"loading model {model_name}")
 
     if model_name not in MODEL_PATHS:
