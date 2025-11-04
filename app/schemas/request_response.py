@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-
+from typing import Any
 # Define data schema
 class PatientData(BaseModel):
     age: float
@@ -27,4 +27,20 @@ class PatientData(BaseModel):
                 "s5": 0.01,
                 "s6": 0.02
             }}
+        
+
+class PredictionResponse(BaseModel):
+    predicted_progression_score: float
+    model_type : str
+    interpretation: str
+
+    class Config:
+        schema_extra : dict[str, dict[str, Any]] = {
+            "example": {
+                "predicted_progression_score": 132.5,
+                "model_type": "RandomForestRegressor",
+                "interpretation":  "Average progression"
+            }
+        }
+
         
