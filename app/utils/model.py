@@ -2,6 +2,8 @@ import pickle
 import numpy as np
 import os
 from functools import lru_cache
+from sklearn.base import BaseEstimator
+from typing import Optional
 from app.schemas.request_response import PatientData
 from app.configs.logging import logger
 from app.configs.config import get_settings
@@ -9,13 +11,17 @@ from app.configs.config import get_settings
 
 
 @lru_cache(maxsize=None)
-def load_model(model_name: str):
+def load_model(model_name: str) -> Optional[BaseEstimator]:
     """Load and cache a model by name.
 
     Notes:
-    - This function is cached using functools.lru_cache to avoid reloading the
-      same model file repeatedly. The cache key is the `model_name` string.
+    - This function is cached using functools.lru_cache to avoid reloading
+      the same model file repeatedly. The cache key is the `model_name` string.
     - If the model is not found in MODEL_PATHS, returns None and logs a warning.
+    Warning: 
+    - Do not change the parameter `model_name` name, because this function is 
+      used as a dependency in main.py in predict_progression(), and FastAPI 
+      can only pass params to dependency function if the param's name matches
     """
     settings = get_settings()
     MODEL_PATHS = settings.MODEL_PATHS

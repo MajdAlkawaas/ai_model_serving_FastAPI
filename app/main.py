@@ -1,5 +1,5 @@
-from fastapi import FastAPI, Depends, HTTPException, Request
-from app.schemas.request_response import PatientData
+from fastapi import FastAPI, Depends, HTTPException, Request, status
+from app.schemas.request_response import PatientData, PredictionResponse
 from sklearn.base import BaseEstimator # For type hinting
 from app.utils.model import load_model, convert_input, get_interpretation
 from app.configs.logging import logger
@@ -40,12 +40,20 @@ def health_check():
     logger.info(f"Health check request")
     return {"status": "healthy", "model": "diabetes_progression_v1"}
 
-@app.post("/predict/{model_name}")
+
+
+@app.post("/predict/{model_name}",
+          response_model=PredictionResponse,
+          status_code=status.HTTP_200_OK)
 def predict_progression(patient: PatientData, 
                         model_name : str, 
                         model: BaseEstimator = Depends(load_model)):
     """
     Predict diabetes progression score
+    Warning: 
+    - Do not change the parameter `model_name` name, because this param is 
+      used as a param for the load_model function, and FastAPI can only 
+      pass params to dependency function if the param's name matches
     """
     logger.info(f"prediction request")
 
@@ -54,13 +62,30 @@ def predict_progression(patient: PatientData,
         logger.error(f"Model '{model_name}' not found.")
         raise HTTPException(status_code=404, detail=f"Model '{model_name}' not found.")
 
-    features = convert_input(patient)
-    prediction = model.predict(features)[0]
+    # I do not think this is needed because the PatientData class will
+    # handle any problems with the input before we get to the numpy array
+    # conversion that is happening inside convert_input()
+    try:
+        features = convert_input(patient)
+    except Exception as e:
+        logger.exception("Error in converting the input data")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Input data conversion failed")
+    
+    try:
+        prediction = model.predict(features)[0]
+    except Exception as e:
+        logger.exception("Error during model prediction")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Model prediction failed")
+    
+    
 
     logger.info(f"Prediction was made with model '{model_name}'")
 
+    response = PredictionResponse( 
+        predicted_progression_score=round(prediction, 2),
+        model_type=model.__class__.__name__,
+        interpretation=get_interpretation(prediction),)
+
     # Return results
-    return { "predicted_progression_score": round(prediction, 2),
-            "model_type" : model.__class__.__name__,
-             "interpretation"   : get_interpretation(prediction)}
+    return response
 
