@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Any
 # Define data schema
 class PatientData(BaseModel):
@@ -14,8 +14,8 @@ class PatientData(BaseModel):
     s6:  float # serum measurement
 
 
-    class Config:
-        schema_extra = {"example": {
+    model_config = ConfigDict(
+        json_schema_extra = {"example": {
                 "age": 0.05,
                 "sex": 0.05,
                 "bmi": 0.06,
@@ -27,20 +27,20 @@ class PatientData(BaseModel):
                 "s5": 0.01,
                 "s6": 0.02
             }}
-        
+    )
 
 class PredictionResponse(BaseModel):
     predicted_progression_score: float
     model_type : str
     interpretation: str
 
-    class Config:
-        schema_extra : dict[str, dict[str, Any]] = {
+    model_config = ConfigDict(
+        json_schema_extra = {
             "example": {
                 "predicted_progression_score": 132.5,
                 "model_type": "RandomForestRegressor",
                 "interpretation":  "Average progression"
             }
         }
-
+    )
         
