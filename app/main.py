@@ -16,9 +16,18 @@ app = FastAPI(
     version="1.5.0"
 )
 
-# HTTP middleware to log incoming requests and responses (status, duration)
+
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
+    """
+    HTTP middleware to log incoming requests and responses (status, duration)
+    Args:
+        request (Request): request object (starlet)
+        call_next: method that we call for the request to continue to the
+          rest of the middleware or go to its endpoint method.
+    Returns: 
+        response: response object
+    """
     # client can be None in some test contexts
     client = request.client.host if request.client else "unknown"
     logger.info(f"Incoming request: {request.method} {request.url.path} from {client}")
@@ -50,29 +59,24 @@ def predict_progression(patient: PatientData,
                         model: BaseEstimator = Depends(load_model)) -> PredictionResponse:
     """
     Predict diabetes progression score
-    Warning: 
-    - Do not change the parameter `model_name` name, because this param is 
-      used as a param for the load_model function, and FastAPI can only 
-      pass params to dependency function if the param's name matches
+    Args:
+        patient (PatientData): data schema for the model's input data.
+        model_name (str): defined the model name used to make the prediction,
+        name of this argument should match the name of the argument in the
+        declaration of the load_model method for it to be resolved correctly
+        by fast API during the dependency injection.
+        model (BaseEstimator): sk-learn model for making the prediction.
+    Returns:
+        response (PredictionResponse): custom response data schema which
+        contains the prediction score, model name, interpretation. 
+
     """
     logger.info(f"prediction request")
 
-    # We now have a 'model' object ready to use!
-    if model is None: 
-        logger.error(f"Model '{model_name}' not found.")
-        raise HTTPException(status_code=404, detail=f"Model '{model_name}' not found.")
-
-    # I do not think this is needed because the PatientData class will
-    # handle any problems with the input before we get to the numpy array
-    # conversion that is happening inside convert_input()
-    try:
-        features = convert_input(patient)
-    except Exception as e:
-        logger.exception("Error in converting the input data")
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Input data conversion failed")
+    input_features  = convert_input(patient)
     
     try:
-        prediction = model.predict(features)[0]
+        prediction:float = model.predict(input_features )[0]
     except Exception as e:
         logger.exception("Error during model prediction")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Model prediction failed")
