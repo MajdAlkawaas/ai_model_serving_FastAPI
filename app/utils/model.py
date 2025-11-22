@@ -8,6 +8,8 @@ from typing import Optional
 from app.schemas.request_response import PatientData
 from app.configs.logging import logger
 from app.configs.config import get_settings
+from fastapi import HTTPException, status
+
 
 
 
